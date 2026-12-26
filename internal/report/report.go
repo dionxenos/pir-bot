@@ -3,6 +3,7 @@ package report
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/xuri/excelize/v2"
 
@@ -138,10 +139,10 @@ func writeSheet(f *excelize.File, st styles, sheet string, home bool, teams []an
 			c := res.Cell(t.Code, home, pos)
 			var allowed, diff, swing any // left blank when there is no data
 			if c.Allowed.N > 0 {
-				allowed, diff = c.Allowed.Value(), c.Allowed.Value()-avg.Value()
+				allowed, diff = c.Allowed.Value(), tenths(c.Allowed.Value()-avg.Value())
 			}
 			if c.Swing.N > 0 {
-				swing = c.Swing.Value()
+				swing = tenths(c.Swing.Value())
 			}
 			w.set(col, row, allowed, st.pir)
 			w.set(col+1, row, diff, st.signed)
@@ -213,6 +214,9 @@ func (w *writer) colorScale(col1, col2, row1, row2 int, mid float64) {
 		}})
 	})
 }
+
+// tenths rounds to the precision shown, so that a tiny negative reads 0.0 and not -0.0.
+func tenths(v float64) float64 { return math.Round(v*10)/10 + 0 }
 
 func colName(col int) string {
 	name, _ := excelize.ColumnNumberToName(col)
